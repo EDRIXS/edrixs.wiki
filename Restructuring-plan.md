@@ -25,7 +25,7 @@ The approach currently in `manybody_operator_csr.py` is backend-specific, so thi
 ## fock_basis.py
 The `class FockBasis` currently in `manybody_operator_csr.py` belongs in fock_basis.py
 
-# solver_helpers.py
+## solver_helpers.py
 This should contain stuff that is back in independent and typically not called by the user. As mentioned below, I want to jettison the stuff handling parallelization, which is currently in the file and retain only functions like `_expand_broadening`
   
 
