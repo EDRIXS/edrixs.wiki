@@ -12,7 +12,7 @@ functions
 * `rixs` --- final spectra
 
 ## <>_backend.py
-Where <>= `scipy`, `petsc`, etc. A series of different modules re-implementing the underlying methods for different backends. _Each_ of these needs to re-implement the following functions. 
+Where <>= `scipy`, `petsc`, (later on a `numpy` dense matrix implementation) etc. A series of different modules re-implementing the underlying methods for different backends. _Each_ of these needs to re-implement the following functions. 
 * get_H_<> --- Build many-body Hamiltonian from basis and single-particle Hamiltonian. 
 * `ed_<>`--- obtain low-energy eigenenergies and eigenvectors. 
 * `xas_<>`
@@ -66,7 +66,9 @@ From here, the matrices will be either scipy sparse or petsc. I would suggest th
 
 ## 3. Ground State Diagonalization
 
+```
 eval_all, evec_all = ed(hmat_i, hmat_n, trans_ops, ...)
+```
 
 Obtain low-energy eigenvalues and eigenvectors. 
 
@@ -77,9 +79,12 @@ Not many notes needed; other than that, this should take a list of different pol
 This should take a 1d array of incident energies and polarizations. Note that if we want to parallelize this, we can easily pass in `[one single energy]` and `[one single polarization tuple]`
 
 # Development plan
-Work on the `petsc_edrixs` github branch
+Work on the `petsc_edrixs` github branch. Raising PRs to `petsc_edrixs` as we have been doing. 
 
 At least in the short term, I think we need to remove parallelization currently done with `from concurrent.futures import ProcessPoolExecutor`. There are a few reasons I say this, but perhaps the main one is that I want to defer the decision of how to do the parallelization until later in our process.
+
+This can be done by making functions like
+`rixs_scipy` run with simple for loops, but then moving threading into the test if needed. I.e. we want to expose a function without threading to the user. 
 
 Some notes for tests could be written here...
 
