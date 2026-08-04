@@ -11,6 +11,8 @@ functions
 * `xas` --- final spectra
 * `rixs` --- final spectra
 
+`setup_<>` has negligible computational overhead and provides infrastructure to describe the problem, with many calls to the rest of the EDRIXS Python interface. `ops`, `ed`, `xas`, and `rixs` act to orchestrate calls into specific solvers. `get_H` will be called by `ops` and belongs in solvers.py since it is highly useful for the user. We plan to implement `get_H`, `ops`, `ed`, `xas`, `rixs` as thin wrapper functions. 
+ 
 ## <>_backend.py
 Where <>= `scipy`, `petsc`, (later on a `numpy` dense matrix implementation) etc. A series of different modules re-implementing the underlying methods for different backends. _Each_ of these needs to re-implement the following functions. 
 * `get_H_<>` --- Build many-body Hamiltonian from basis and single-particle Hamiltonian. 
