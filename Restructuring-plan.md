@@ -13,7 +13,7 @@ functions
 
 ## <>_backend.py
 Where <>= `scipy`, `petsc`, (later on a `numpy` dense matrix implementation) etc. A series of different modules re-implementing the underlying methods for different backends. _Each_ of these needs to re-implement the following functions. 
-* get_H_<> --- Build many-body Hamiltonian from basis and single-particle Hamiltonian. 
+* `get_H_<>` --- Build many-body Hamiltonian from basis and single-particle Hamiltonian. 
 * `ed_<>`--- obtain low-energy eigenenergies and eigenvectors. 
 * `xas_<>`
 * `rixs_<>`
