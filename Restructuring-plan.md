@@ -71,7 +71,7 @@ eval_all, evec_all = ed(hmat_i, hmat_n, trans_ops, ...)
 Obtain low-energy eigenvalues and eigenvectors. 
 
 ## 4. XAS 
-Not many nodes needed; other than that, this should take a list of different polarizations. 
+Not many notes needed; other than that, this should take a list of different polarizations. 
 
 ## 5. RIXS
 This should take a 1d array of incident energies and polarizations. Note that if we want to parallelize this, we can easily pass in `[one single energy]` and `[one single polarization tuple]`
