@@ -70,7 +70,7 @@ From here, the matrices will be either scipy sparse or petsc. I would suggest th
 ## 3. Ground State Diagonalization
 
 ```
-eval_all, evec_all = ed(hmat_i, hmat_n, trans_ops, ...)
+eval_all, evec_all = ed(hmat_i, ...)
 ```
 
 Obtain low-energy eigenvalues and eigenvectors. 
