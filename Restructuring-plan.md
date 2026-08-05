@@ -3,18 +3,19 @@ This is the plan for some restructuring of the EDRIXS code
 # Module organization
 ## solvers.py
 Contains what the user will usually call to solve a particular problem. It should contain code that is independent of the method used to compute the spectra.
-functions
+It is made up of functions
 * `setup_<>` where `<>` is currently `1v1c`, `2v1c`, `siam`, etc. --- setup problem
-* `get_H` --- build many body Hamiltonian
-* `ops` --- generate set of initial & intermediate state Hamiltonians and operators
-* `ed`--- obtain low-energy eigenenergies and eigenvectors. 
-* `xas` --- final spectra
-* `rixs` --- final spectra
+* `get_H` --- build a many body Hamiltonian
+* `ops` --- generate set of initial and intermediate state Hamiltonians and operators
+* `ed`--- compute low-energy eigenenergies and eigenvectors. 
+* `xas` --- generate final spectra
+* `rixs` --- generate final spectra
 
-`setup_<>` has negligible computational overhead and provides infrastructure to describe the problem, with many calls to the rest of the EDRIXS Python interface. `ops`, `ed`, `xas`, and `rixs` act to orchestrate calls into specific solvers. `get_H` will be called by `ops` and belongs in solvers.py since it is highly useful for the user. We plan to implement `get_H`, `ops`, `ed`, `xas`, `rixs` as thin wrapper functions. 
+`setup_<>` has negligible computational overhead and provides infrastructure to describe the problem, with many calls to the rest of the EDRIXS Python interface. `ops`, `ed`, `xas`, and `rixs` orchestrate calls into specific solvers. `get_H` will be called by `ops` and belongs in solvers.py since it is highly useful for the user. We plan to implement `get_H`, `ops`, `ed`, `xas`, `rixs` as thin wrapper functions. 
  
 ## <>_backend.py
-Where <>= `scipy`, `petsc`, (later on a `numpy` dense matrix implementation) etc. A series of different modules re-implementing the underlying methods for different backends. _Each_ of these needs to re-implement the following functions. 
+Where <>= `scipy`, `petsc`, `numpy` (a dense matrix implementation) etc. A series of different modules re-implementing the underlying methods for different backends. _Each_ of these needs to re-implement the following functions.
+* FockBasis_<> --- Class describing a FockBasis
 * `get_H_<>` --- Build many-body Hamiltonian from basis and single-particle Hamiltonian. 
 * `ed_<>`--- obtain low-energy eigenenergies and eigenvectors. 
 * `xas_<>`
@@ -22,10 +23,10 @@ Where <>= `scipy`, `petsc`, (later on a `numpy` dense matrix implementation) etc
 
 All of these will call into some underlying backend, which will depend on a few parameters. For uniformity, we should pass these as a dictionary `backend_kws`. Both `solvers.py` and `<>_backend.py` will implement Krylov methods, so there's no need to signal this in function names. 
 
-The approach currently in `manybody_operator_csr.py` is backend-specific, so this algorithm should appear in scipy_backend.py as get_H_scipy()
+The approach currently in `manybody_operator_csr.py` is backend-specific, so this algorithm should appear in scipy_backend.py as get_H_scipy(). This is because the Hamiltonian building process requires careful optimization that will probably be backend-dependent. 
 
 ## fock_basis.py
-The `class FockBasis` currently in `manybody_operator_csr.py` belongs in fock_basis.py
+The `class FockBasis` currently in `manybody_operator_csr.py` belongs in fock_basis.py. I think manybody_operator_csr.py should be removed entirely and `fock_basis.py` should be reverted to its original form in the main branch. 
 
 ## solver_helpers.py
 This should contain stuff that is back in independent and typically not called by the user. As mentioned below, I want to jettison the stuff handling parallelization, which is currently in the file and retain only functions like `_expand_broadening`
