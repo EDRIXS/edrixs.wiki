@@ -68,26 +68,27 @@ hmat_i, hmat_n, trans_ops = get_ops(emat_i, umat_i, basis_i, emat_n, umat_n, bas
 Also within solvers, we should have a wrapper function
 
 ```
-H = build_op(emat, umat, basis, backend=backend)
+H = build_op(emat, umat, lb, rb=None, backend=backend)
 ```
-
+where `lb` and `rb` are two basis objects. If `rb` is not included, it will set `rb=lb`.
+ 
 `get_ops` would essentially amount to three calls into `build_op`. Under the hood, `build_op` would call
 for example `build_op_scipy` from `scipy_backend.py`.
 
-From here, the matrices will be either scipy sparse or petsc. I would suggest that, from here, the functions call out to the appropriate backend based on type checking the input. Other options would be requiring passing a string specifying the solver or requiring the user to switch to different function names.
+From here, the matrices will be either scipy sparse or petsc. The same backend should be specified for the other solvers.
 
 ## 3. Ground State Diagonalization
 
 ```
-eval_all, evec_all = ed(hmat_i, num_gs=1, **solver_kws)
+eval_all, evec_all = ed(hmat_i, num_gs=1, backend=backend, **solver_kws)
 ```
 
-Obtain low-energy eigenvalues and eigenvectors. `num_gs` is the number of states. Rather than managing exact details of the diagonalization algorithm, I suggest exposing all the keyword arguments via `solver_kws` which just gets passed to the underlying solver. Within the specific solvers, we can either define our own defaults (which would be overwritten by `solver_kws` is these are passed in) or leave it to the package defaults. 
+Obtain low-energy eigenvalues and eigenvectors. `num_gs` is the number of states. Rather than managing exact details of the diagonalization algorithm, I suggest exposing all the keyword arguments via `backend_kws` which just gets passed to the underlying backend. Within the specific backends, we can either define our own defaults (which would be overwritten by `backend_kws` is these are passed in) or leave it to the package defaults. 
 
 ## 4. XAS 
 Ixas = xas(eval_i, evec_i, hmat_n, trans_op, ominc, *,
     gamma_c=0.1, thin=1.0, phi=0.0, pol_type=None,
-    temperature=1.0, scatter_axis=None, **solver_kws)
+    temperature=1.0, scatter_axis=None,  backend=backend, **backend_kws)
 
 This should take a list of `ominc` and `pol_type` with a simple for loop and return a 2d array with shape `(len(ominc), len(pol_type))`. In performance in sensitive situations, higher-level code can parallelize multiple calls into this function. This level of the code we deliberately leave out to minimize complexity and maximize flexibility. 
 
@@ -97,9 +98,9 @@ This should take a list of `ominc` and `pol_type` with a simple for loop and ret
 Irixs = rixs(eval_i, evec_i, hmat_i, hmat_n, trans_op, ominc, eloss, *,
                       gamma_c=0.1, gamma_f=0.01, thin=1.0, thout=1.0, phi=0.0,
                       pol_type=None, temperature=1.0, scatter_axis=None,
-                      **solver_kws):
+                      **backend_kws):
 
-This should take a 1d array of incident energies and polarizations equilvalent to what was done for `xas`.
+This should take a 1d array of incident energies and polarizations equivalent to what was done for `xas`.
 
 Though I appreciate `skip_gs` was particularly convenient for what Marton has worked on recently, I see it as a somewhat specialist thing, so I would suggest leaving it out. 
 
