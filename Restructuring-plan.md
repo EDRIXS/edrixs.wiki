@@ -13,7 +13,7 @@ This is the plan for some restructuring of the EDRIXS code.
 Contains what the user will usually call to define a particular problem or model. It has negligible computational overhead and provides infrastructure to describe the problem, with many calls to the rest of the EDRIXS Python interface. The functions involved will be
 * `model_<>` where `<>` is currently `1v1c`, `2v1c`, `siam`, etc. --- setup problem
 
-We had initially used the term `setup` here, but that is arguably not a good choice given the widespread use of `setup` and `setup.py` for package installation. See 
+We had initially used the term `setup` here, but that is arguably not a good choice given the widespread use of `setup` and `setup.py` for package installation. 
 
 ## solvers.py
 Contains what the user will usually call to solve a particular problem. It should contain code that is independent of the method used to compute the spectra.
@@ -29,7 +29,7 @@ It is made up of functions
 ## <>_backend.py
 Where <>= `scipy`, `petsc`, `numpy` (a dense matrix implementation) etc. A series of different modules re-implementing the underlying methods for different backends. _Each_ of these needs to re-implement the following functions.
 * FockBasis_<> --- Class describing a FockBasis
-* `get_H_<>` --- Build many-body Hamiltonian from basis and single-particle Hamiltonian. 
+* `build_op_<>` --- Build many-body Hamiltonian from basis and single-particle Hamiltonian. 
 * `ed_<>`--- obtain low-energy eigenenergies and eigenvectors. 
 * `xas_<>`
 * `rixs_<>`
@@ -42,7 +42,7 @@ The approach currently in `manybody_operator_csr.py` is backend-specific, so thi
 The `class FockBasis` currently in `manybody_operator_csr.py` belongs in fock_basis.py. I think manybody_operator_csr.py should be removed entirely and `fock_basis.py` should be reverted to its original form in the main branch. 
 
 ## solver_helpers.py
-This should contain stuff that is back in independent and typically not called by the user. As mentioned below, I want to jettison the stuff handling parallelization, which is currently in the file and retain only functions like `_expand_broadening`
+This should contain stuff that is backend independent and typically not called by the user. As mentioned below, I want to jettison the stuff handling parallelization, which is currently in the file and retain only functions like `_expand_broadening`
   
 
 # Scheme for a typical calculation
@@ -102,7 +102,7 @@ Irixs = rixs(eval_i, evec_i, hmat_i, hmat_n, trans_op, ominc, eloss, *,
 
 This should take a 1d array of incident energies and polarizations equivalent to what was done for `xas`.
 
-Though I appreciate `skip_gs` was particularly convenient for what Marton has worked on recently, I see it as a somewhat specialist thing, so I would suggest leaving it out. 
+Decide to keep `skip_gs` since its has already been released. 
 
 
 # Testing
@@ -121,16 +121,22 @@ In the current main branch, the only actual CI tests happening involve executing
 It seems sensible to keep running some of the computationally inexpensive examples as tests in this way?
 
 ## Benchmarking
-We probably want to run some tests of speed comparing to the old Fortran implementation to the new code. While there are many sensible options for how one might do this, I would suggest we just generate a new repository under the https://github.com/EDRIXS organization. This is because  we will probably want to store details about how the benchmarking was done, possibly to save prior results and to run old versions of EDRIXS, which include the Fortran, against new versions. 
+We probably want to run some tests of speed comparing to the old Fortran implementation to the new code. While there are many sensible options for how one might do this.
+
+Current plan is that these exist in `benchmark_checks` in the root folder
 
 ## Packaging
 A suitable methods for installing via conda has been identified:
 ```
 conda install     --channel conda-forge     --strict-channel-priority     "petsc=*=cuda12_complex_*"     "slepc=*=cuda12_complex_*"     petsc4py     slepc4py     mpi4py  
 ```
+* Note this has cuda12. cuda13 is coming. 
 
 # Development plan
 Work on the `petsc_edrixs` github branch. Raising PRs to `petsc_edrixs` as we have been doing. 
+
+Considering making a _pre release_
+`v0.1.2 _> v1.0.a1, v1.0.b1 etc.`
 
 Do not invest heavily in restructuring functions that we anticipate being eventually deleted. Just mark them with a depreciation notice. 
 
