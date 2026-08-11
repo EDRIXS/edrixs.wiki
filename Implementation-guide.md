@@ -378,38 +378,6 @@ It is useful for understanding
 
 It should not be treated as a requirement to reproduce SciPy implementation details. PETSc/SLEPc should use the numerical methods and data structures appropriate to that backend.
 
-# Suggested implementation order
-
-A useful order is
-
-1. `owns_operator_petsc`
-2. `build_op_petsc`
-3. `ed_petsc`
-4. `xas_petsc`
-5. `rixs_petsc`
-
-This allows progressively larger parts of the existing test suite to be reused.
-
-For `build_op_petsc`, first verify
-
-- square Hamiltonian construction;
-- one-body-only operators;
-- four-fermion operators;
-- `emat=None`;
-- `umat=None`;
-- `rb=None`;
-- distinct `lb` and `rb` for transition operators.
-
-For `ed_petsc`, verify both eigenvalues and residuals
-
-```text
-||H v_i - E_i v_i||
-```
-
-rather than checking eigenvalues alone.
-
-For XAS and RIXS, compare complete spectra against the SciPy implementation on small problems before moving to the larger benchmark cases.
-
 # Tests
 
 The repository-level tests live under `tests/`.
@@ -479,7 +447,7 @@ Do not modify the reference data when implementing a new backend.
 
 ## Run the existing SciPy benchmark check
 
-With the EDRIXS environment activated, and with all six entries enabled in `EXAMPLES`, run
+With the EDRIXS environment activated, run
 
 ```bash
 python run_and_compare_scipy_examples.py
@@ -502,9 +470,7 @@ eigenvalue absolute tolerance:  1e-7 eV
 energy-grid absolute tolerance:  1e-10
 ```
 
-For `LaNiO3_2v1c`, there is no `rixs_sigma.dat` legacy comparison.
-
-The output should be read case by case. The runner exits with status 0 when all required comparisons pass and status 1 when one or more comparisons fail. A failure should not be fixed by loosening tolerances unless there is an independently justified reason to change the validation criterion.
+The output should be read case by case. The runner exits with status 0 when all required comparisons pass and status 1 when one or more comparisons fail. 
 
 If the calculation outputs have already been generated, they can be checked again without rerunning the calculations:
 
@@ -554,14 +520,6 @@ and likewise for the other four cases.
 # Parallelism
 
 The current backend interface does not expose threading or multiprocessing controls.
-
-Functions such as `rixs_scipy` are intended to remain serial at this level. The same principle should be followed for the public PETSc backend interface unless the architecture is explicitly revised.
-
-Parallel work can occur inside PETSc/SLEPc as part of the backend itself, and independent high-level solver calls can also be distributed outside `rixs()` when appropriate.
-
-For example, a higher-level workflow can split incident energies and call RIXS independently with an `ominc` array of length one.
-
-The public API should therefore not acquire temporary process-pool controls such as worker counts or multiprocessing start methods.
 
 # Definition of a usable PETSc backend
 
