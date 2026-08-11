@@ -1,5 +1,9 @@
 This is the plan for some restructuring of the EDRIXS code.
 
+For a detailed description of the reference SciPy implementation, see the
+[SciPy backend implementation note](../blob/restructuring-plan-test/docs/EDRIXS_SciPy_backend_implementation_note.pdf).
+
+
 # Table of Contents
 
 - [Module organization](#module-organization)
