@@ -1,5 +1,8 @@
 This is the plan for some restructuring of the EDRIXS code.
 
+For the backend interface intended for the PETSc implementation, see the
+[Implementation guide](https://github.com/EDRIXS/edrixs/wiki/Implementation-guide).
+
 For a detailed description of the reference SciPy implementation, see the
 [SciPy backend implementation note](../blob/restructuring-plan-test/docs/EDRIXS_SciPy_backend_implementation_note.pdf).
 
