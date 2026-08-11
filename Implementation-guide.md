@@ -4,6 +4,9 @@ This page describes how the backend-neutral EDRIXS interface fits together and w
 
 The main principle is that physical problem definition is backend independent, while construction and numerical solution of many-body operators are delegated to a backend.
 
+For a detailed description of the reference SciPy implementation, see the
+[SciPy backend implementation note](../blob/restructuring-plan-test/docs/EDRIXS_SciPy_backend_implementation_note.pdf).
+
 # Repository structure
 
 The relevant parts of the repository are
