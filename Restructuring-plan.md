@@ -138,7 +138,7 @@ conda install     --channel conda-forge     --strict-channel-priority     "petsc
 ```
 * Note this has cuda12. cuda13 is coming. 
 
-* We need to decide if we make petsc slepc strict requirements to install or not. 
+* We need to decide if we make petsc slepc strict requirements to install or not. Not doing so would make quite a lot of sense, as it would open some native functionality on windows.
  
 # Development plan
 Work on the `petsc_edrixs` github branch. Raising PRs to `petsc_edrixs` as we have been doing. 
