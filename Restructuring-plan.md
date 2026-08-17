@@ -26,6 +26,7 @@ We need to build in more flexibility here regarding how the basis is defined. We
 * a `subspaces` = a list of tuples [(orb, noccu), (orb, noccu), (orb, noccu)]
 or
 * `full` = np.array([int32])
+
 This can be enforced using a dataclass. 
 
 ## solvers.py
