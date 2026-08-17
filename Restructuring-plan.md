@@ -22,6 +22,12 @@ Contains what the user will usually call to define a particular problem or model
 
 We had initially used the term `setup` here, but that is arguably not a good choice given the widespread use of `setup` and `setup.py` for package installation. 
 
+We need to build in more flexibility here regarding how the basis is defined. We should implement a class that enforces either
+* a `subspaces` = a list of tuples [(orb, noccu), (orb, noccu), (orb, noccu)]
+or
+* `full` = np.array([int32])
+This can be enforced using a dataclass. 
+
 ## solvers.py
 Contains what the user will usually call to solve a particular problem. It should contain code that is independent of the method used to compute the spectra.
 It is made up of functions
