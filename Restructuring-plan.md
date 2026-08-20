@@ -162,3 +162,5 @@ Functions such as `rixs_scipy` should remain serial and use simple loops (for no
 Some notes for tests could be written here...
 
 Any particular problem you see for typing? 
+
+A minor note is we should stop EDRIXS spewing printouts to the command line whether you request it or not. 
