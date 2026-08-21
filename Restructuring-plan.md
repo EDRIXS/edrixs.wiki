@@ -164,3 +164,32 @@ Some notes for tests could be written here...
 Any particular problem you see for typing? 
 
 A minor note is we should stop EDRIXS spewing printouts to the command line whether you request it or not. 
+
+
+# Making Fortran optional
+The current F2PY extension does not transfer solver data. It only passes three MPI-derived integers (comm, rank, size) into pyapi.f90; the Fortran routines then read the same files the standalone programs use. Python writes config.in, hopping_*.in, coulomb_*.in, fock_*.in, and transition matrices; after execution it reads files such as eigvals.dat, denmat.dat, and pole files.
+Moreover, the repository already builds independent MPI executables:
+- ed.x
+- xas.x
+- rixs.x
+- opavg.x
+
+The F2PY routines in [src/pyapi.f90 (line 1)](/workspaces/edrixs/src/pyapi.f90:1) largely duplicate the corresponding *_main.f90 programs. The only reason normal pip install edrixs compiles Fortran is that [setup.py (line 66)](/workspaces/edrixs/setup.py:66) unconditionally enables EDRIXS_PY_INTERFACE, which causes CMake to generate and build the NumPy/F2PY extension.
+I would recommend:
+1. Make the base Python package pure Python. Do not require CMake, a Fortran compiler, MPI development headers, LAPACK/ARPACK, or NumPy development headers just to install and use the SciPy/Python functionality.
+2. Treat the Fortran solver as an optional external backend. Let the existing Python file-writing workflow invoke ed.x, xas.x, or rixs.x with subprocess, normally through a configurable launcher such as mpiexec, srun, or jsrun.
+3. Distribute the Fortran side separately:
+   - a separately installable system/Conda package containing the executables, and/or
+   - documented CMake build instructions for users who want to compile it.
+   The Python layer should accept an executable path or discover it on PATH.
+4. Deprecate and eventually remove the F2PY module and [edrixs/scripts.py (line 1)](/workspaces/edrixs/edrixs/scripts.py:1) wrappers that import it.
+
+This has a few clear benefits:
+- Pure-Python users get a straightforward install.
+- It removes the fragile Python/NumPy/F2PY/Fortran/MPI ABI coupling.
+- It avoids passing an MPI communicator handle across language and MPI-library boundaries.
+- The Python package becomes easier to wheel and test.
+- It removes duplicated Fortran entry-point logic.
+The main caveat is that this does not eliminate compilation for people who use the Fortran solver—it relocates it to the optional solver distribution, which is the appropriate boundary. Shipping portable prebuilt MPI binaries on PyPI is difficult because MPI runtime and scheduler environments vary, so a separately compiled executable or Conda package is likely the practical delivery mechanism.
+One important API choice: do not preserve the current comm-based calling convention when moving to subprocesses. A Python process launched under MPI cannot reliably “nest” another mpiexec. Instead, expose a runner configuration (executable, launcher command, process count, working directory), and launch the Fortran job as its own MPI application. The already file-based design makes that natural.
+I’d frame this as a packaging/backend separation, not a rewrite of the solver protocol: keep the established file format initially, add an external-executable runner, make F2PY optional/off by default, then remove it after a compatibility period.
