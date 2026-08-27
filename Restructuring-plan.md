@@ -165,6 +165,11 @@ Any particular problem you see for typing?
 
 A minor note is we should stop EDRIXS spewing printouts to the command line whether you request it or not. 
 
+We need to fix potentially confusing name shadowing were the naive command 
+edrixs.build_opers
+Still exists from the old methods. 
+edrixs.build_ops
+But is too similar to the new command. 
 
 # Making Fortran optional
 The current F2PY extension does not transfer solver data. It only passes three MPI-derived integers (comm, rank, size) into pyapi.f90; the Fortran routines then read the same files the standalone programs use. Python writes config.in, hopping_*.in, coulomb_*.in, fock_*.in, and transition matrices; after execution it reads files such as eigvals.dat, denmat.dat, and pole files.
