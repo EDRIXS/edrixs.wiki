@@ -171,6 +171,10 @@ Still exists from the old methods.
 edrixs.build_ops
 But is too similar to the new command. 
 
+edrixs.cb_op
+
+also presumes numpy dense methods. It would be better if it covered other matrices. 
+
 # Making Fortran optional
 The current F2PY extension does not transfer solver data. It only passes three MPI-derived integers (comm, rank, size) into pyapi.f90; the Fortran routines then read the same files the standalone programs use. Python writes config.in, hopping_*.in, coulomb_*.in, fock_*.in, and transition matrices; after execution it reads files such as eigvals.dat, denmat.dat, and pole files.
 Moreover, the repository already builds independent MPI executables:
