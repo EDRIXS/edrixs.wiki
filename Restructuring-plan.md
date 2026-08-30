@@ -200,5 +200,5 @@ One important API choice: do not preserve the current comm-based calling convent
 I’d frame this as a packaging/backend separation, not a rewrite of the solver protocol: keep the established file format initially, add an external-executable runner, make F2PY optional/off by default, then remove it after a compatibility period.
 
 # Longer term things
-* Consider matrix free implementation
+* Consider performance from big problems that can be memory bound. Should matrices be recomputed during the procedure. Consider matrix free implementation.
 * Debshika has implemented shared Krylov space method
