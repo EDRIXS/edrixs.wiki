@@ -200,7 +200,7 @@ This has a few clear benefits:
 - The Python package becomes easier to wheel and test.
 - It removes duplicated Fortran entry-point logic.
 The main caveat is that this does not eliminate compilation for people who use the Fortran solver—it relocates it to the optional solver distribution, which is the appropriate boundary. Shipping portable prebuilt MPI binaries on PyPI is difficult because MPI runtime and scheduler environments vary, so a separately compiled executable or Conda package is likely the practical delivery mechanism.
-One important API choice: do not preserve the current comm-based calling convention when moving to subprocesses. A Python process launched under MPI cannot reliably “nest” another mpiexec. Instead, expose a runner configuration (executable, launcher command, process count, working directory), and launch the Fortran job as its own MPI application. The already file-based design makes that natural.
+One important API choice: do not preserve the current comm-based calling convention when moving to subprocesses. A Python process launched under MPI cannot reliably “nest” another mpiexec. Instead, expose a runner configuration (executable, launcher command, process count, working directory), and launch the Fortran job as its own MPI application. I think this can be done with the mpi5py command spawn? The already file-based design makes that natural.
 I’d frame this as a packaging/backend separation, not a rewrite of the solver protocol: keep the established file format initially, add an external-executable runner, make F2PY optional/off by default, then remove it after a compatibility period.
 
 # Longer term things
